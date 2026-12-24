@@ -1,13 +1,13 @@
 package main
 
 import (
+	"crypto/tls"
 	"flag"
 	"fmt"
 	"log"
 	"net"
 	"net/http"
 	"os"
-	"crypto/tls"
 	"os/signal"
 	"syscall"
 
@@ -158,11 +158,15 @@ enabled = true
 "/gist/" = "gist.github.com"
 "/avatars/" = "avatars.githubusercontent.com"
 "/release-assets/" = "release-assets.githubusercontent.com"
+"/objects/" = "objects.githubusercontent.com"
+"/codeload/" = "codeload.github.com"
 
 [replacements]
-# "raw.githubusercontent.com" = "raw.example.com"
-# "camo.githubusercontent.com" = "/camo/"
-# "github.com" = "host"
+"objects.githubusercontent.com" = "/objects/"
+"avatars.githubusercontent.com" = "/avatars/"
+"raw.githubusercontent.com" = "/raw/"
+"release-assets.githubusercontent.com" = "/release-assets/"
+"collect.githubusercontent.com" = "/collect/"
 
 [auth]
 enable_auth = true
@@ -179,8 +183,9 @@ trusted_headers = ["X-Real-IP", "X-Forwarded-For"]
 enabled = false
 cookie_name = "proxy_auth_token"
 cookie_value = "change-me"
-setup_path = "/auth"
-setup_param = "sk"
+# 通过 URL 下发 Cookie 的配置
+setup_path = "/auth" # 访问此路径时检测参数
+setup_param = "sk" # 参数名，例如 /auth?sk=your-key
 
 [auth.mtls]
 enabled = false

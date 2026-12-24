@@ -2,9 +2,11 @@ package proxy
 
 import (
 	"crypto/x509"
+	"log"
 	"net"
 	"net/http"
 	"os"
+	"regexp"
 	"strings"
 )
 
@@ -203,19 +205,37 @@ func (c *IPChecker) IsAllowed(ip string) bool {
 	return false
 }
 
-// User-Agent 白名单
+// User-Agent 白名单：每条规则都按正则处理，大小写不敏感。
+// 正则默认不做首尾锚定，即「包含匹配」。举例：
+//
+//	"curl/8.4.0"      —— 匹配 curl/8.4.0 及其出现位置（如 "curl/8.4.0 (x86_64)"）
+//	"^git/2\\.[0-9]+" —— 需锚定开头
+//	"Wget|Go-http-client" —— 多条规则的交替
+//	"(?i)..."         —— 规则内已带 (?i) 时与外层叠加无副作用
+//
+// 非法正则会跳过并在启动日志中记录，不会在请求路径上导致 panic。
 type UAChecker struct {
-	allowed map[string]bool
+	patterns []*regexp.Regexp
 }
 
 func NewUAChecker(cfg UserAgentConfig) *UAChecker {
-	u := &UAChecker{allowed: make(map[string]bool)}
+	u := &UAChecker{}
 	for _, ua := range cfg.AllowedUAs {
-		u.allowed[ua] = true
+		re, err := regexp.Compile("(?i)" + ua)
+		if err != nil {
+			log.Printf("invalid user-agent regex %q: %v (skipped)", ua, err)
+			continue
+		}
+		u.patterns = append(u.patterns, re)
 	}
 	return u
 }
 
 func (u *UAChecker) IsAllowed(ua string) bool {
-	return u.allowed[ua]
+	for _, re := range u.patterns {
+		if re.MatchString(ua) {
+			return true
+		}
+	}
+	return false
 }

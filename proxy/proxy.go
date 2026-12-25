@@ -10,7 +10,6 @@ import (
 	"log"
 	"net"
 	"net/http"
-	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -372,8 +371,9 @@ func (p *GitHubProxy) rewriteContent(body []byte, proxyHost string) []byte {
 	}
 
 	// 子域通配替换
-	re := regexp.MustCompile(`https://([a-zA-Z0-9-]+)\.github\.com`)
-	s = re.ReplaceAllString(s, "https://"+proxyHost+"/$1")
+	// 违背自定义替换表,会产生不可控问题
+	// re := regexp.MustCompile(`https://([a-zA-Z0-9-]+)\.github\.com`)
+	// s = re.ReplaceAllString(s, "https://"+proxyHost+"/$1")
 
 	return []byte(s)
 }
@@ -400,10 +400,11 @@ func (p *GitHubProxy) rewriteURL(urlStr, proxyHost string) string {
 	}
 
 	// 子域通配
-	re := regexp.MustCompile(`^https://([a-zA-Z0-9-]+)\.github\.com(.*)`)
-	if m := re.FindStringSubmatch(urlStr); len(m) == 3 {
-		return "https://" + proxyHost + "/" + m[1] + m[2]
-	}
+	// 实测会出现 bug
+	// re := regexp.MustCompile(`^https://([a-zA-Z0-9-]+)\.github\.com(.*)`)
+	// if m := re.FindStringSubmatch(urlStr); len(m) == 3 {
+	// 	return "https://" + proxyHost + "/" + m[1] + m[2]
+	// }
 	return urlStr
 }
 

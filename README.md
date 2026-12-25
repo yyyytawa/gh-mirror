@@ -99,6 +99,10 @@ WantedBy=multi-user.target
     proxy_busy_buffers_size 32k;
 ```
 
+## 免责声明
+
+本项目仅限学习研究使用,请勿用于非法用途.
+
 ## LICENSE
 
 GPL 3.0
